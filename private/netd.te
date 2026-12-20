@@ -85,6 +85,14 @@ allow netd system_file:file lock;
 dontaudit netd system_file:dir write;
 
 r_dir_file(netd, proc_net_type)
+
+# Legacy kernels account traffic through xt_qtaguid instead of BPF. netd1shot
+# restores node ownership before system_server accesses the counters.
+allow netd proc_qtaguid_stat:dir search;
+allow netd proc_qtaguid_stat:file { getattr setattr };
+allow netd proc_qtaguid_ctrl:file { getattr open write setattr };
+allow netd qtaguid_device:chr_file { getattr open read setattr };
+
 # For /proc/sys/net/ipv[46]/route/flush.
 allow netd proc_net_type:file rw_file_perms;
 
